@@ -1,0 +1,31 @@
+# Enterprise RBAC & Multi-Role Platform Tasks
+
+## Phase 1: Database & Core Setup
+- `[x]` Update `database_schema.sql` with RBAC and Template tables
+- `[x]` Instruct user to run the updated SQL script in Supabase Dashboard
+- `[x]` Set up Admin, Faculty, and Student folder structures (`src/app/(app)/admin`, etc.)
+- `[x]` Update layout/middleware for RBAC route protection
+
+## Phase 2: User Onboarding Flow
+- `[x]` Update `/apply` page to allow Role Selection (User/Faculty)
+- `[x]` Fetch active Programs from DB for the dropdown
+- `[x]` Create `pending` approval UI block for users waiting on Admin
+
+## Phase 3: Admin Engine & AI Trigger V1
+- `[ ]` Create `/admin` dashboard Approvals tab
+- `[ ]` Implement `approveUserAction` Server Action
+- `[ ]` Wire up Gemini AI Trigger V1 to automatically generate Venture on Approval
+
+## Phase 4: Syllabus & Workbook CMS (Admin/Faculty)
+- `[ ]` Build Program Creation UI (Admin)
+- `[ ]` Build `workbook_templates` JSONB Editor (Admin/Faculty)
+- `[ ]` Ensure 1000% accurate UI clone from `beta-venture-school`
+
+## Phase 5: Student Dashboard & AI Trigger V2
+- `[ ]` Render dynamic Syllabus and Workbooks for enrolled user
+- `[ ]` Implement Daily Workbook submission logic
+- `[ ]` Wire up Gemini AI Trigger V2 to update Venture scores on submission
+
+## Phase 6: Faculty Announcements
+- `[ ]` Build `/faculty` dashboard for Announcements (Zoom links)
+- `[ ]` Render Announcements on User dashboard
