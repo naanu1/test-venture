@@ -27,21 +27,30 @@ const ApplicationSchema = z.object({
   country: z.string().optional(),
   city: z.string().optional(),
   linkedin_url: z.string().optional(),
+  phone: z.string().optional(),
+  bio: z.string().optional(),
   segment: z.string().optional(),
   company_name: z.string().optional(),
   current_role: z.string().optional(),
   years_experience: z.string().optional(),
   industry: z.string().optional(),
+  background_tags: z.array(z.string()).optional(),
+  prior_startup_exp: z.string().optional(),
+  ai_familiarity: z.number().optional(),
+  program_goals: z.string().optional(),
   // Idea fields
   startup_name: z.string().optional(),
   one_liner: z.string().optional(),
   problem_statement: z.string().optional(),
   target_customer: z.string().optional(),
   idea_stage: z.string().optional(),
+  ai_fit: z.array(z.string()).optional(),
   biggest_challenge: z.string().optional(),
   motivation_score: z.number().optional(),
+  additional_notes: z.string().optional(),
+  intro_video_url: z.string().optional(),
   // Faculty-specific
-  work_experience_data: z.record(z.any()).optional(),
+  work_experience_data: z.record(z.string(), z.any()).optional(),
 });
 
 export async function POST(req: Request) {
@@ -65,7 +74,7 @@ export async function POST(req: Request) {
     const body = await req.json();
     const parsed = ApplicationSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ error: 'Validation failed', details: parsed.error.errors }, { status: 400 });
+      return NextResponse.json({ error: 'Validation failed', details: parsed.error.issues }, { status: 400 });
     }
     const data = parsed.data;
 
@@ -77,17 +86,34 @@ export async function POST(req: Request) {
           current_role: data.current_role,
           years_experience: data.years_experience,
           industry: data.industry,
+          background_tags: data.background_tags,
+          prior_startup_exp: data.prior_startup_exp,
+          ai_familiarity: data.ai_familiarity,
+          program_goals: data.program_goals,
+          linkedin_url: data.linkedin_url,
         };
 
-    // Build idea_data JSONB — student only
     const idea_data = {
       startup_name: data.startup_name,
       one_liner: data.one_liner,
       problem_statement: data.problem_statement,
       target_customer: data.target_customer,
       idea_stage: data.idea_stage,
+      ai_fit: data.ai_fit,
       biggest_challenge: data.biggest_challenge,
       motivation_score: data.motivation_score,
+      additional_notes: data.additional_notes,
+      intro_video_url: data.intro_video_url,
+    };
+
+    const profile_data = {
+      full_name: `${data.first_name} ${data.last_name}`.trim(),
+      phone: data.phone,
+      bio: data.bio,
+      location: [data.city, data.country].filter(Boolean).join(', '),
+      linkedin: data.linkedin_url,
+      ...work_experience,
+      ...idea_data,
     };
 
     // Insert application
@@ -135,6 +161,7 @@ export async function POST(req: Request) {
         full_name: `${data.first_name} ${data.last_name}`.trim(),
         approval_status: isAdmin ? 'approved' : 'pending',
         onboarding_completed: true,
+        profile_data: data.role === 'user' ? profile_data : undefined,
       })
       .eq('id', user.id);
 

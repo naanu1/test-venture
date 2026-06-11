@@ -119,7 +119,7 @@ function LandingContent() {
         {isLoaded && !selectedRole && (
           <div className="space-y-3 animate-in fade-in duration-300">
             {/* Student */}
-            <button
+            {/* <button
               id="role-student"
               onClick={() => setSelectedRole('student')}
               className="w-full group rounded-2xl border-2 border-green-200 bg-green-50 hover:border-green-400 hover:bg-green-100 transition-all p-5 text-left flex items-center gap-4"
@@ -132,10 +132,10 @@ function LandingContent() {
                 <p className="text-gray-500 text-sm mt-0.5">Apply for a programme & build</p>
               </div>
               <ArrowRight className="w-5 h-5 text-green-600 group-hover:translate-x-0.5 transition-transform flex-shrink-0" />
-            </button>
+            </button> */}
 
             {/* Faculty */}
-            <button
+            {/* <button
               id="role-faculty"
               onClick={() => setSelectedRole('faculty')}
               className="w-full group rounded-2xl border-2 border-purple-200 bg-purple-50 hover:border-purple-400 hover:bg-purple-100 transition-all p-5 text-left flex items-center gap-4"
@@ -148,7 +148,7 @@ function LandingContent() {
                 <p className="text-gray-500 text-sm mt-0.5">Teach, mentor & review students</p>
               </div>
               <ArrowRight className="w-5 h-5 text-purple-600 group-hover:translate-x-0.5 transition-transform flex-shrink-0" />
-            </button>
+            </button> */}
 
             {/* Admin */}
             <button

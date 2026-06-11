@@ -163,3 +163,28 @@
 ::-webkit-scrollbar-thumb:hover {
   background: hsl(var(--muted-foreground));
 }
+
+/* Clerk auth — single card (AuthShell owns the white card; flatten Clerk chrome) */
+.auth-clerk-shell .cl-rootBox,
+.auth-clerk-shell .cl-cardBox,
+.auth-clerk-shell .cl-card {
+  width: 100%;
+  max-width: 100%;
+  box-shadow: none !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+.auth-clerk-shell .cl-footer,
+.auth-clerk-shell .cl-footerPages,
+.auth-clerk-shell .cl-footerAction,
+.auth-clerk-shell [class*='cl-footer'],
+.auth-clerk-shell [class*='cl-devMode'] {
+  display: none !important;
+}
+
+/* Onboarding — platform green focus rings on all form controls */
+.onboarding-shell input[type='checkbox']:focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
+}

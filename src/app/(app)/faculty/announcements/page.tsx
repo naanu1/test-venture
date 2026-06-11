@@ -8,8 +8,8 @@ import React from 'react';
 import { auth } from '@clerk/nextjs/server';
 import { supabase } from '@/lib/db/supabase';
 import { redirect } from 'next/navigation';
-import { getMyAnnouncementsAction, getMyProgramsAction } from '@/app/actions/faculty';
-import AnnouncementsClient from '@/components/faculty/AnnouncementsClient';
+import { getMyAnnouncementsAction, getMyProgramsAction } from '@/modules/faculty/actions';
+import AnnouncementsClient from '@/modules/faculty/components/AnnouncementsClient';
 
 export default async function AnnouncementsPage() {
   const { userId } = await auth();

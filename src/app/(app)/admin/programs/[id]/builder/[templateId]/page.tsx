@@ -1,6 +1,6 @@
 import React from 'react';
-import { getProgramByIdAction, getWorkbookTemplateByIdAction } from '@/app/actions/programs';
-import CMSBuilder from '@/components/admin/CMSBuilder';
+import { getProgramByIdAction, getWorkbookTemplateByIdAction } from '@/modules/programs/actions';
+import CMSBuilder from '@/modules/admin/components/CMSBuilder';
 import { redirect } from 'next/navigation';
 import { auth } from '@clerk/nextjs/server';
 import { supabase } from '@/lib/db/supabase';

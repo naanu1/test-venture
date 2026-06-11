@@ -37,6 +37,7 @@ export default async function MentorsPage() {
         users!announcements_faculty_id_fkey(full_name)
       `)
       .eq('program_id', enrollment.program_id)
+      .or('is_active.eq.true,is_active.is.null')
       .order('scheduled_at', { ascending: true });
     announcements = data || [];
   }

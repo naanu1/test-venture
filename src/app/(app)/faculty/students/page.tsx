@@ -1,16 +1,16 @@
 /**
  * app/(app)/faculty/students/page.tsx
- * 
- * Faculty Student Performance Monitoring — server + client hybrid.
- * Lists all students in faculty's programs with workbook progress and AI scores.
- * If faculty has can_review_workbooks permission, shows "Mark Reviewed" button.
  */
-import React from 'react';
+import React, { Suspense } from 'react';
 import { auth } from '@clerk/nextjs/server';
 import { supabase } from '@/lib/db/supabase';
 import { redirect } from 'next/navigation';
-import { getMyStudentsAction, getWorkbooksForReviewAction } from '@/app/actions/faculty';
-import StudentsClient from '@/components/faculty/StudentsClient';
+import { getMyStudentsAction, getStudentWorkbooksMonitoringAction } from '@/modules/faculty/actions';
+import StudentsClient from '@/modules/faculty/components/StudentsClient';
+
+function StudentsLoading() {
+  return <div className="py-16 text-center text-gray-400 text-sm">Loading students...</div>;
+}
 
 export default async function FacultyStudentsPage() {
   const { userId } = await auth();
@@ -18,15 +18,17 @@ export default async function FacultyStudentsPage() {
   const { data: user } = await supabase.from('users').select('role').eq('clerk_id', userId).single();
   if (!user || user.role !== 'faculty') redirect('/');
 
-  const [studentsRes, pendingWorkbooksRes] = await Promise.allSettled([
+  const [studentsRes, workbooksRes] = await Promise.allSettled([
     getMyStudentsAction(),
-    getWorkbooksForReviewAction(),
+    getStudentWorkbooksMonitoringAction(),
   ]);
 
   return (
-    <StudentsClient
-      students={studentsRes.status === 'fulfilled' ? studentsRes.value : []}
-      pendingWorkbooks={pendingWorkbooksRes.status === 'fulfilled' ? pendingWorkbooksRes.value : []}
-    />
+    <Suspense fallback={<StudentsLoading />}>
+      <StudentsClient
+        students={studentsRes.status === 'fulfilled' ? studentsRes.value : []}
+        monitoredWorkbooks={workbooksRes.status === 'fulfilled' ? workbooksRes.value : []}
+      />
+    </Suspense>
   );
 }

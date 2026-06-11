@@ -1,6 +1,4 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
+# Dependencies
 /node_modules
 /.pnp
 .pnp.*
@@ -10,32 +8,54 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
-
-# next.js
+# Next.js
 /.next/
 /out/
-
-# production
 /build
 
-# misc
-.DS_Store
-*.pem
+# Environment & secrets (never commit)
+.env
+.env.*
+!.env.example
 
-# debug
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+
+# Logs & debug
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+*.log
 
-# env files (can opt-in for committing if needed)
-.env*
+# OS & editors
+.DS_Store
+Thumbs.db
+*.pem
+.idea/
+.vscode/
+*.swp
+*.swo
+.cursor/
 
-# vercel
-.vercel
+# Test & local scripts (not for production)
+test-*.js
+test-*.ts
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# Internal planning / agent docs (not for repo)
+CODEBASE_MEMORY.md
+error.txt
+final-plan.md
+final-execution.md
+implementation_plan*.md
+task.md
+task2
+code_structure.md
+/docs/
+
+# Optional: keep SQL migrations in repo — do NOT ignore:
+# database_schema.sql
+# database_migration_*.sql

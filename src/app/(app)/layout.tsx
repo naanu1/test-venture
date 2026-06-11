@@ -14,33 +14,44 @@ import React from 'react';
 import { redirect } from 'next/navigation';
 import { auth } from '@clerk/nextjs/server';
 import { supabase } from '@/lib/db/supabase';
-import Sidebar from '@/components/layout/Sidebar';
-import TopBar from '@/components/layout/TopBar';
+import Sidebar from '@/lib/layout/Sidebar';
+import TopBar from '@/lib/layout/TopBar';
 import { headers } from 'next/headers';
 import { Clock } from 'lucide-react';
 import { Toaster } from 'react-hot-toast';
+import AccountSetupPending from '@/lib/ui/AccountSetupPending';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { userId } = await auth();
   if (!userId) redirect('/sign-in');
 
-  // Get internal user from Supabase
-  const { data: user } = await supabase
+  // Get internal user from Supabase — select only what layout needs
+  const { data: user, error: dbError } = await supabase
     .from('users')
-    .select('*')
+    .select('id, clerk_id, full_name, role, approval_status, onboarding_completed')
     .eq('clerk_id', userId)
     .single();
 
-  // Webhook hasn't synced yet — show spinner, user will try again in a second
-  if (!user) {
+  if (dbError && dbError.code !== 'PGRST116') {
+    console.error('[layout] Supabase user lookup failed:', dbError.message);
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <div className="w-8 h-8 border-4 border-gray-200 border-t-gray-800 rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-sm text-gray-500">Setting up your account...</p>
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
+        <div className="max-w-md w-full bg-white rounded-2xl border border-red-100 p-8 text-center">
+          <h2 className="text-xl font-bold text-gray-900 mb-2">Connection Error</h2>
+          <p className="text-gray-500 text-sm mb-4">
+            Could not reach the database. Check your internet connection and refresh the page.
+          </p>
+          <a href="/admin" className="inline-block px-4 py-2 bg-[hsl(var(--primary))] text-white rounded-lg text-sm font-semibold">
+            Retry
+          </a>
         </div>
       </div>
     );
+  }
+
+  // Webhook hasn't synced yet — auto-retry so user isn't stuck on blank spinner
+  if (!user) {
+    return <AccountSetupPending />;
   }
 
   // Get current path to enforce role-based routing
@@ -89,13 +100,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     );
   }
 
-  // Fetch venture for sidebar context (user role only)
+  // Fetch enrolled program name for sidebar (user role only) — only 1 extra query needed
   let enrolledProgramName: string | null = null;
   if (user.role === 'user') {
     const { data: enrollment } = await supabase
       .from('program_enrollments')
-      .select('programs(name, type)')
+      .select('programs(name)')
       .eq('user_id', user.id)
+      .limit(1)
       .single();
     enrolledProgramName = (enrollment?.programs as any)?.name || null;
   }

@@ -1,6 +1,7 @@
 import React from 'react';
-import { getProgramsAction } from '@/app/actions/programs';
-import ProgramList from '@/components/admin/ProgramList';
+import { getProgramsAction } from '@/modules/programs/actions';
+import { getSyllabiAction } from '@/modules/admin/actions/syllabus';
+import ManageProgramsClient from '@/modules/admin/components/ManageProgramsClient';
 import { redirect } from 'next/navigation';
 import { auth } from '@clerk/nextjs/server';
 import { supabase } from '@/lib/db/supabase';
@@ -19,18 +20,14 @@ export default async function AdminProgramsPage() {
     redirect('/?error=mismatch&expected=admin');
   }
 
-  const programs = await getProgramsAction();
+  const [programs, syllabi] = await Promise.all([
+    getProgramsAction(),
+    getSyllabiAction(),
+  ]);
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto p-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Program Builder</h1>
-          <p className="text-gray-500">Create and manage accelerator programs and courses.</p>
-        </div>
-      </div>
-
-      <ProgramList initialPrograms={programs} />
+    <div className="max-w-7xl mx-auto p-6">
+      <ManageProgramsClient initialPrograms={programs} initialSyllabi={syllabi} />
     </div>
   );
 }

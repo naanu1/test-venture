@@ -1,14 +1,20 @@
 import React from 'react';
 import { auth } from '@clerk/nextjs/server';
 import { supabase } from '@/lib/db/supabase';
-import VentureBuilderClient from './VentureBuilderClient';
+import VentureBuilderClient from '@/modules/user/components/VentureBuilderClient';
 import { redirect } from 'next/navigation';
 
-export default async function VentureBuilderPage() {
+export default async function VentureBuilderPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
   const { userId } = await auth();
   if (!userId) redirect('/sign-in');
 
-  // Secure Server-Side Data Fetching
+  const params = await searchParams;
+  const initialTab = params.tab;
+
   const { data: user } = await supabase
     .from('users')
     .select('id')
@@ -17,7 +23,6 @@ export default async function VentureBuilderPage() {
 
   if (!user) return null;
 
-  // Fetch the venture
   const { data: venture } = await supabase
     .from('ventures')
     .select('*')
@@ -26,10 +31,15 @@ export default async function VentureBuilderPage() {
     .limit(1)
     .single();
 
-  // If no venture exists, we might need a blank state, but usually
-  // an application triggers a venture creation. For now, pass null if none.
-  
+  const { data: application } = await supabase
+    .from('applications')
+    .select('idea_data, work_experience, city, country')
+    .eq('user_id', user.id)
+    .order('submitted_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
   return (
-    <VentureBuilderClient initialVenture={venture} />
+    <VentureBuilderClient initialVenture={venture} initialTab={initialTab} application={application} />
   );
 }
